@@ -14,28 +14,86 @@ Read [`problem_statement.md`](./problem_statement.md) for the complete challenge
 
 ## Quick Start
 
-Clone the repository and open it at the root.
+### 1. Clone and open the repository
 
 ```bash
 git clone https://github.com/interviewstreet/hackerrank-orchestrate-december26.git
 cd hackerrank-orchestrate-december26
 ```
 
-Start your AI coding tool from the repository root. Follow the per-turn logging format in [`AGENTS.md`](./AGENTS.md).
+### 2. Install Python dependencies with Poetry
 
-Build your agent and evaluator in `code/`. Use the Python starter files or another language, and document your setup and run commands in your solution README.
-
-- Read the supplied files in `dataset/` and use the sample requests and worked plans to check your implementation.
-- Generate one campaign plan for each request in `dataset/marketing_requests.csv`. Write the generated file to `output.csv` in the repository root.
-- Run your evaluator on the agent traces for the scored requests and include the results in `code.zip`.
-
-After implementing the Python starter, run it with the command below.
+This project uses [Poetry](https://python-poetry.org/) for its Python environment and dependencies. OpenAI support is declared in [`code/pyproject.toml`](./code/pyproject.toml), and the locked dependencies are in [`code/poetry.lock`](./code/poetry.lock).
 
 ```bash
-python3 code/main.py
+cd code
+poetry config virtualenvs.in-project true --local
+poetry install
 ```
 
-The blank template at [`dataset/output.csv`](./dataset/output.csv) shows the required header. Submit the `output.csv` generated at the repository root.
+The local `.venv` environment and dependencies are created by the final `poetry install` command. Run all application commands from `code/` with `poetry run`, rather than the system Python interpreter.
+
+### 3. Configure OpenAI
+
+The application uses the OpenAI Python SDK. Its provider settings are read from [`code/config/appsettings.json`](./code/config/appsettings.json), including the provider, base URL, model, timeout, retry count, temperature, and output-token limit.
+
+```bash
+export OPENAI_API_KEY="replace-with-your-api-key"
+```
+
+The `"ApiKey"` value in `appsettings.json` is `${OPENAI_API_KEY}`. Export `OPENAI_API_KEY` before starting the run; do not put the real key in `appsettings.json` or commit it to Git. On Windows PowerShell, set the variable with:
+
+```powershell
+$env:OPENAI_API_KEY="replace-with-your-api-key"
+```
+
+The optional organization and project settings can also be exported when required:
+
+```bash
+export OPENAI_ORGANIZATION="your-organization-id"
+export OPENAI_PROJECT="your-project-id"
+```
+
+### 4. Run the agent
+
+The current CLI processes requests concurrently and supports these options:
+
+```text
+--input <path>             Request CSV (default: dataset/marketing_requests.csv)
+--output <path>            Generated CSV (default: dataset/output.csv)
+--trace-dir <path>         Per-case trace directory (default: code/traces)
+--max-concurrency <count>  Concurrent workers, from 1 through 8 (default: 8)
+```
+
+To run the 37 sample requests:
+
+```bash
+poetry run python main.py \
+  --input ../dataset/sample_marketing_requests.csv \
+  --output ../dataset/output.csv \
+  --trace-dir ../code/traces \
+  --max-concurrency 8
+```
+
+To generate the final 500-row submission file, run the scored request CSV:
+
+```bash
+poetry run python main.py \
+  --input ../dataset/marketing_requests.csv \
+  --output ../output.csv \
+  --trace-dir ../code/traces \
+  --max-concurrency 8
+```
+
+The default command can also be used after `cd code/`. It now processes the full scored request CSV, writes the result to the repository-root `output.csv`, and writes traces to `code/traces/`:
+
+```bash
+poetry run python main.py
+```
+
+For the final submission, run the explicit full-run command above with your exported API key. `--max-concurrency` controls parallel evidence and LLM workers; values outside `1-8` are constrained to that range. Results are cached by row index during the run and written in original request order.
+
+The generated output is written to [`output.csv`](./output.csv) at the repository root. The file must contain one row per scored `case_id` and use the header from [`dataset/output.csv`](./dataset/output.csv).
 
 ---
 

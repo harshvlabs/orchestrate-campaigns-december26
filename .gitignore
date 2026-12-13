@@ -1,0 +1,31 @@
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment and secret files
+.env
+.env.*
+*.pem
+*.key
+
+# VS Code
+.vscode/
+
+# Challenge submission artifacts
+log.txt
+output.csv
+code/traces/
+code/evaluation/evaluation.md
+code/evaluation/usage_report.md
+*.zip
+
+# Coverage and local test artifacts
+.coverage
+coverage.xml
+htmlcov/
