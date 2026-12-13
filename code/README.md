@@ -44,7 +44,7 @@ maximum `8`):
 
 ```bash
 cd code
-poetry run python main.py --input ../dataset/marketing_requests.csv --output ../output.csv --max-concurrency 8
+poetry run python main.py --input ../dataset/marketing_requests.csv --output ../dataset/output.csv --max-concurrency 8
 ```
 
 CSV row indices remain attached to each result. Completed requests are cached
