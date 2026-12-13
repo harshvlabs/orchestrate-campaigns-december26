@@ -35,7 +35,7 @@ import llm_client
 from result_validator import parse_json_response, validate_result
 from output import finalize_output, sort_allocations_json
 from decision import deterministic_allocations
-from cache import EvidenceCache
+from cache import EvidenceCache, OutputCache
 from prompt_builder import build_evidence_summary
 from evaluation.main import evaluate
 
@@ -45,6 +45,39 @@ DATASET_DIR = REPO_ROOT / "dataset"
 
 
 class CaseContextTests(unittest.TestCase):
+    def test_default_input_and_concurrency(self):
+        original = sys.argv
+        try:
+            sys.argv = ["main.py"]
+            from main import parse_args
+            args = parse_args()
+        finally:
+            sys.argv = original
+        self.assertEqual(
+            args.input,
+            REPO_ROOT / "dataset" / "marketing_requests.csv",
+        )
+        self.assertEqual(args.max_concurrency, 8)
+
+    def test_row_indices_and_output_cache_preserve_input_order(self):
+        requests = load_requests(DATASET_DIR / "sample_marketing_requests.csv")
+        self.assertEqual(
+            [request.row_index for request in requests],
+            list(range(1, len(requests) + 1)),
+        )
+
+        output_cache = OutputCache()
+        for request in reversed(requests[:5]):
+            output_cache.set(
+                request.row_index,
+                {"row": {"case_id": request.case_id}},
+            )
+        ordered = output_cache.ordered()
+        self.assertEqual(
+            [entry["row"]["case_id"] for entry in ordered],
+            [request.case_id for request in requests[:5]],
+        )
+
     def test_main_stops_when_openai_api_key_is_missing(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             temp = Path(temp_dir)

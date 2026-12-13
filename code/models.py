@@ -16,3 +16,4 @@ class CampaignRequest:
     secondary_metric: str
     secondary_operator: str
     secondary_limit_pct: float | None
+    row_index: int = 0
