@@ -6,7 +6,7 @@
 cd code
 poetry config virtualenvs.in-project true --local
 poetry install
-poetry run python main.py --input ../dataset/sample_marketing_requests.csv --output ../output.csv
+poetry run python main.py --input ../dataset/marketing_requests.csv --output ../output.csv --max-concurrency 8
 ```
 
 The first-stage runner currently:
@@ -37,6 +37,19 @@ placeholders from environment variables. Available OpenAI settings include the
 API key, organization, project, base URL, model, timeout, retries, temperature,
 and maximum output tokens.
 
+## Concurrent runs
+
+Pass `--max-concurrency` to control parallel case processing (default `8`,
+maximum `8`):
+
+```bash
+cd code
+poetry run python main.py --input ../dataset/marketing_requests.csv --output ../output.csv --max-concurrency 8
+```
+
+CSV row indices remain attached to each result. Completed requests are cached
+by row index and written only after sorting in the original input order.
+
 Before processing any request, `main.py` requires `OPENAI_API_KEY`. If the
 variable is missing, the command prints an error to stderr and exits with status
 1; it does not create `output.csv` or traces.
@@ -64,6 +77,7 @@ metrics and timestamps.
 - `prompt_builder.py`: compact model evidence summary with no raw schemas.
 - `evaluation/main.py`: structural and semantic verdict generation.
 - `usage_report.py`: exact API usage, token averages, cache, and fallback reporting.
+- `cache.py`: thread-safe evidence and row-indexed output caches.
 - `decision.py`: model-independent objective ranking and limit-capped allocation.
 - `models.py`: shared request data model.
 - `db.py`: SQLite connection helpers.

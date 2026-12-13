@@ -39,7 +39,7 @@ def load_requests(input_path: Path) -> list[CampaignRequest]:
 
         requests: list[CampaignRequest] = []
         seen_case_ids: set[str] = set()
-        for row in reader:
+        for row_index, row in enumerate(reader, start=1):
             case_id = row["case_id"].strip()
             if not case_id:
                 raise ValueError("A request has an empty case_id")
@@ -61,6 +61,7 @@ def load_requests(input_path: Path) -> list[CampaignRequest]:
                     secondary_metric=row["secondary_metric"].strip(),
                     secondary_operator=row["secondary_operator"].strip(),
                     secondary_limit_pct=optional_float(row["secondary_limit_pct"]),
+                    row_index=row_index,
                 )
             )
     return requests

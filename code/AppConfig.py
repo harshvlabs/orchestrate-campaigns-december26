@@ -2,29 +2,33 @@ import json
 import os
 import re
 from pathlib import Path
+from threading import RLock
 
 
 class AppConfig:
     _instance = None
+    _lock = RLock()
 
     def __new__(cls, *args, **kwargs):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
+        with cls._lock:
+            if cls._instance is None:
+                cls._instance = super().__new__(cls)
+            return cls._instance
 
     def __init__(self, config_path=None):
-        if getattr(self, "_initialized", False):
-            return
+        with self._lock:
+            if getattr(self, "_initialized", False):
+                return
 
-        if config_path is None:
-            config_path = Path(__file__).resolve().parent / "config" / "appsettings.json"
-        elif not os.path.isabs(config_path):
-            config_path = Path(__file__).resolve().parent.parent / config_path
+            if config_path is None:
+                config_path = Path(__file__).resolve().parent / "config" / "appsettings.json"
+            elif not os.path.isabs(config_path):
+                config_path = Path(__file__).resolve().parent.parent / config_path
 
-        self.config_path = str(config_path)
-        self.settings = {}
-        self.load_config()
-        self._initialized = True
+            self.config_path = str(config_path)
+            self.settings = {}
+            self.load_config()
+            self._initialized = True
 
     def load_config(self):
         if os.path.exists(self.config_path):
@@ -52,12 +56,13 @@ class AppConfig:
         return value
 
     def get(self, key, default=None):
-        keys = key.split(".")
-        data = self.settings
-        for k in keys:
-            if isinstance(data, dict) and k in data:
-                data = data[k]
-            else:
-                return default
-        return data if data is not None else default
+        with self._lock:
+            keys = key.split(".")
+            data = self.settings
+            for k in keys:
+                if isinstance(data, dict) and k in data:
+                    data = data[k]
+                else:
+                    return default
+            return data if data is not None else default
     

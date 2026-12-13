@@ -56,25 +56,44 @@ export OPENAI_PROJECT="your-project-id"
 
 ### 4. Run the agent
 
+The current CLI processes requests concurrently and supports these options:
+
+```text
+--input <path>             Request CSV (default: dataset/marketing_requests.csv)
+--output <path>            Generated CSV (default: dataset/output.csv)
+--trace-dir <path>         Per-case trace directory (default: code/traces)
+--max-concurrency <count>  Concurrent workers, from 1 through 8 (default: 8)
+```
+
 To run the 37 sample requests:
 
 ```bash
-poetry run python main.py --input ../dataset/sample_marketing_requests.csv --output ../output.csv
+poetry run python main.py \
+  --input ../dataset/sample_marketing_requests.csv \
+  --output ../dataset/output.csv \
+  --trace-dir ../code/traces \
+  --max-concurrency 8
 ```
 
 To generate the final 500-row submission file, run the scored request CSV:
 
 ```bash
-poetry run python main.py --input ../dataset/marketing_requests.csv --output ../output.csv
+poetry run python main.py \
+  --input ../dataset/marketing_requests.csv \
+  --output ../output.csv \
+  --trace-dir ../code/traces \
+  --max-concurrency 8
 ```
 
-The default command can also be used after `cd code/`:
+The default command can also be used after `cd code/`. It now processes the full scored request CSV, writes the result to the repository-root `output.csv`, and writes traces to `code/traces/`:
 
 ```bash
 poetry run python main.py
 ```
 
-The default input is `dataset/sam_req.csv`; for the final submission, use the explicit full-run command above. The generated output is written to [`output.csv`](./output.csv) at the repository root. The file must contain one row per scored `case_id` and use the header from [`dataset/output.csv`](./dataset/output.csv).
+For the final submission, run the explicit full-run command above with your exported API key. `--max-concurrency` controls parallel evidence and LLM workers; values outside `1-8` are constrained to that range. Results are cached by row index during the run and written in original request order.
+
+The generated output is written to [`output.csv`](./output.csv) at the repository root. The file must contain one row per scored `case_id` and use the header from [`dataset/output.csv`](./dataset/output.csv).
 
 ---
 

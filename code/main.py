@@ -1,4 +1,5 @@
 import argparse
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -33,7 +34,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--input",
         type=Path,
-        default=repo_root / "dataset" / "sam_req.csv",
+        default=repo_root / "dataset" / "marketing_requests.csv",
     )
     parser.add_argument(
         "--output",
@@ -44,6 +45,12 @@ def parse_args() -> argparse.Namespace:
         "--trace-dir",
         type=Path,
         default=repo_root / "code" / "traces",
+    )
+    parser.add_argument(
+        "--max-concurrency",
+        type=int,
+        default=8,
+        help="Maximum concurrent LLM/evidence workers (1-8)",
     )
     return parser.parse_args()
 
@@ -59,7 +66,8 @@ def main() -> int:
         )
         return 1
     try:
-        import openai
+        if importlib.util.find_spec("openai") is None:
+            raise ImportError
     except ImportError:
         print(
             "Error: the OpenAI Python SDK is not installed in this interpreter. "
@@ -68,7 +76,12 @@ def main() -> int:
         )
         return 1
     print("OpenAI API key loaded; starting campaign pipeline.", file=sys.stderr)
-    row_count = run(args.input, args.output, args.trace_dir)
+    row_count = run(
+        args.input,
+        args.output,
+        args.trace_dir,
+        args.max_concurrency,
+    )
     print(f"Wrote {row_count} case rows to {args.output}")
     return 0
 
